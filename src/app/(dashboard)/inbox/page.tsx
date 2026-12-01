@@ -25,6 +25,7 @@ import {
 } from "@/lib/inbox/optimistic-messages";
 import { useAuth } from "@/hooks/use-auth";
 import { hasMinRole } from "@/lib/auth/roles";
+import { isConversationVisibleTo } from "@/lib/auth/visibility";
 
 // Remembers the agent's show/hide choice for the desktop contact panel
 // across reloads and sessions (device-scoped, like the theme prefs).
@@ -188,6 +189,16 @@ function InboxPageInner() {
       }
       if (!data) return;
       const fetched = normalizeConversation(data);
+      // Hydrate is triggered by realtime events for ANY account
+      // conversation (e.g. an inbound message on a thread assigned to
+      // a teammate). Apply the same scope as ConversationList so those
+      // threads don't leak into an agent's/viewer's list.
+      if (
+        !isPrivileged &&
+        !isConversationVisibleTo(fetched.assigned_agent_id, user?.id)
+      ) {
+        return;
+      }
       setConversations((prev) => {
         const existing = prev.find((c) => c.id === fetched.id);
         if (existing) {
@@ -207,7 +218,7 @@ function InboxPageInner() {
     } finally {
       hydratingConvIdsRef.current.delete(convId);
     }
-  }, []);
+  }, [isPrivileged, user?.id]);
 
   // Check WhatsApp connection status on mount
   useEffect(() => {
@@ -320,9 +331,7 @@ function InboxPageInner() {
         // via realtime either.
         if (
           !isPrivileged &&
-          conv.assigned_agent_id !== null &&
-          conv.assigned_agent_id !== undefined &&
-          conv.assigned_agent_id !== user?.id
+          !isConversationVisibleTo(conv.assigned_agent_id, user?.id)
         ) {
           return;
         }

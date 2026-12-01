@@ -62,6 +62,14 @@ import {
   contactSearchPattern,
 } from '@/lib/contacts/search-filter';
 import { pageAfterRangeError, pageAfterShrink } from '@/lib/contacts/page-bounds';
+import { useAuth } from '@/hooks/use-auth';
+import {
+  CONTACT_SCOPE_EMBED,
+  CONTACT_TAG_MATCH_EMBED,
+  isContactScopedRole,
+  scopeContactsToAgent,
+  stripContactEmbeds,
+} from '@/lib/auth/visibility';
 
 const PAGE_SIZE = 25;
 
@@ -76,6 +84,10 @@ export default function ContactsPage() {
   const supabase = createClient();
   const canEdit = useCan('send-messages');
   const canEditSettings = useCan('edit-settings');
+  // Agents don't see contacts whose conversation is assigned to another
+  // member (UI scoping only — see lib/auth/visibility). Null = unscoped.
+  const { user, accountRole, profileLoading } = useAuth();
+  const agentUserId = isContactScopedRole(accountRole) ? (user?.id ?? null) : null;
 
   const [contacts, setContacts] = useState<ContactWithTags[]>([]);
   const [loading, setLoading] = useState(true);
@@ -126,6 +138,9 @@ export default function ContactsPage() {
   }, [supabase]);
 
   const fetchContacts = useCallback(async () => {
+    // Wait for the role: before it resolves an agent would get the
+    // unscoped list for a moment. The effect re-runs once it lands.
+    if (profileLoading) return;
     const seq = ++fetchSeq.current;
     setLoading(true);
     // The visible rows are about to change — drop any selection that
@@ -141,7 +156,7 @@ export default function ContactsPage() {
     let count: number;
     let countIsExact = true;
 
-    if (selectedTagIds.length > 0) {
+    if (selectedTagIds.length > 0 && !agentUserId) {
       // Tag filter active — resolve it server-side (join + distinct +
       // windowed total count + pagination) so a tag covering many
       // contacts can't silently truncate the result or overflow an IN
@@ -163,11 +178,24 @@ export default function ContactsPage() {
       count = rows.length > 0 ? Number(rows[0].total_count) : 0;
       countIsExact = rows.length > 0;
     } else {
+      // Plain list, or the agent-scoped list (with or without the tag
+      // filter). The tag RPC above can't apply the agent scope, so for
+      // agents the tag filter runs here as an inner-joined embed —
+      // PostgREST returns each contact once, so the exact count holds.
+      const selectParts = ['*'];
+      if (selectedTagIds.length > 0) selectParts.push(CONTACT_TAG_MATCH_EMBED);
+      if (agentUserId) selectParts.push(CONTACT_SCOPE_EMBED);
+
       let query = supabase
         .from('contacts')
-        .select('*', { count: 'exact' })
+        .select(selectParts.join(', '), { count: 'exact' })
         .order('created_at', { ascending: false })
         .range(from, to);
+
+      if (selectedTagIds.length > 0) {
+        query = query.in('tag_match.tag_id', selectedTagIds);
+      }
+      if (agentUserId) query = scopeContactsToAgent(query, agentUserId);
 
       const searchFilter = contactSearchFilter(term, { includeEmail: true });
       if (searchFilter) query = query.or(searchFilter);
@@ -186,7 +214,7 @@ export default function ContactsPage() {
         setLoading(false);
         return;
       }
-      contactRows = data ?? [];
+      contactRows = ((data ?? []) as unknown as Contact[]).map(stripContactEmbeds);
       count = exactCount ?? 0;
     }
 
@@ -227,7 +255,7 @@ export default function ContactsPage() {
 
     setContacts(enriched);
     setLoading(false);
-  }, [supabase, page, search, selectedTagIds, tagsMap, t]);
+  }, [supabase, page, search, selectedTagIds, tagsMap, t, profileLoading, agentUserId]);
 
   // Load-once-on-mount-ish data fetches. Each setter inside runs
   // inside an async promise completion (Supabase await), not
