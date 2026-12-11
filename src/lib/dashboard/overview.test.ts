@@ -4,6 +4,7 @@ import {
   busiestBucket,
   busiestHours,
   compare,
+  isAgentScoped,
   loadOverview,
   minutesBetween,
   needsSetup,
@@ -158,3 +159,10 @@ describe('loadOverview', () => {
     await expect(loadOverview({ rpc } as never, 7, 'UTC')).rejects.toEqual({ message: 'boom' })
   })
 })
+
+describe('isAgentScoped', () => {
+  it('is true only for the server-scoped agent payload', () => {
+    expect(isAgentScoped({ scope: 'agent' })).toBe(true);
+    expect(isAgentScoped({ scope: 'account' })).toBe(false);
+  });
+});

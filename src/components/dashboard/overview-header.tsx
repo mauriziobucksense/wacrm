@@ -14,6 +14,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import {
   OVERVIEW_RANGES,
+  isAgentScoped,
   minutesBetween,
   needsSetup,
   type DashboardOverview,
@@ -21,6 +22,7 @@ import {
 } from '@/lib/dashboard/overview'
 import { Skeleton } from './skeleton'
 import { useFormatDuration } from './use-format-duration'
+import { RequireRole } from '@/components/auth/require-role'
 import { WhatsAppHealthChip } from './whatsapp-health-chip'
 
 const NEW_ITEMS = [
@@ -58,13 +60,14 @@ export function OverviewHeader({
   let context: string | null = null
   if (data) {
     const a = data.attention
+    const mine = isAgentScoped(data)
     if (needsSetup(data.setup)) context = t('contextSetup')
     else if (a.waiting > 0 && a.oldestWaitingSince)
-      context = t('contextWaiting', {
+      context = t(mine ? 'contextWaitingMine' : 'contextWaiting', {
         count: a.waiting,
         wait: formatDuration(minutesBetween(a.oldestWaitingSince, now)),
       })
-    else context = t('contextClear')
+    else context = t(mine ? 'contextClearMine' : 'contextClear')
   }
 
   return (
@@ -87,7 +90,9 @@ export function OverviewHeader({
         )}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <WhatsAppHealthChip />
+        <RequireRole min="admin">
+          <WhatsAppHealthChip />
+        </RequireRole>
         <Tabs value={String(range)} onValueChange={(v) => onRangeChange(Number(v) as OverviewRange)}>
           <TabsList aria-label={t('rangeLabel')}>
             {OVERVIEW_RANGES.map((r) => (

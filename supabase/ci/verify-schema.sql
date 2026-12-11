@@ -159,6 +159,9 @@ BEGIN
      OR NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'deals_stamp_closed_at') THEN
     RAISE EXCEPTION 'closed_at triggers are missing — migration 059 did not apply';
   END IF;
+  IF position('v_scoped' IN pg_get_functiondef('public.dashboard_overview(integer,text)'::regprocedure)) = 0 THEN
+    RAISE EXCEPTION 'dashboard_overview is not agent-scoped — migration 061 did not apply';
+  END IF;
   IF has_function_privilege('anon', 'public.dashboard_overview(integer,text)', 'EXECUTE') THEN
     RAISE EXCEPTION 'anon can execute dashboard_overview — migration 059 grants are wrong';
   END IF;

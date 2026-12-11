@@ -16,7 +16,9 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import {
+  isAgentScoped,
   minutesBetween,
+  teamPresenceOf,
   waitTone,
   type DashboardOverview,
 } from '@/lib/dashboard/overview'
@@ -37,13 +39,17 @@ const WINDOW_WARNING_MINUTES = 120
 export function ReplyQueueCard({ data, now }: { data: DashboardOverview | null; now: number }) {
   const t = useTranslations('Dashboard.overview.queue')
   const formatDuration = useFormatDuration()
-  const names = new Map((data?.replies.team ?? []).map((m) => [m.userId, m.name]))
+  const names = new Map(
+    (data ? teamPresenceOf(data.replies) : []).map((m) => [m.userId, m.name]),
+  )
 
   return (
     <Card className="h-full">
       <CardHeader>
         <CardTitle>{t('title')}</CardTitle>
-        <CardDescription>{t('description')}</CardDescription>
+        <CardDescription>
+          {data && isAgentScoped(data) ? t('descriptionMine') : t('description')}
+        </CardDescription>
         <CardAction>
           <Link href="/inbox?filter=waiting" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
             {t('openInbox')}

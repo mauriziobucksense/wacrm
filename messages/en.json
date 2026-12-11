@@ -122,7 +122,9 @@
           "evening": "Good evening"
         },
         "contextWaiting": "{count, plural, =1 {1 customer is waiting for a reply,} other {# customers are waiting for a reply,}} the oldest for {wait}.",
+        "contextWaitingMine": "{count, plural, =1 {1 of your conversations is waiting for a reply,} other {# of your conversations are waiting for a reply,}} the oldest for {wait}.",
         "contextClear": "Nobody is waiting for a reply right now.",
+        "contextClearMine": "None of your conversations is waiting for a reply right now.",
         "contextSetup": "Finish setup to start receiving WhatsApp messages here.",
         "rangeLabel": "Date range",
         "range": {
@@ -201,6 +203,7 @@
       "volume": {
         "title": "Message volume",
         "description": "Incoming and outgoing messages",
+        "descriptionMine": "Incoming and outgoing messages on your conversations",
         "hoursDescription": "Average incoming messages by hour of day",
         "byDay": "By day",
         "byHour": "By hour",
@@ -221,6 +224,7 @@
       "queue": {
         "title": "Reply queue",
         "description": "Longest wait first",
+        "descriptionMine": "Your conversations, longest wait first",
         "openInbox": "Open inbox",
         "empty": "You're all caught up",
         "emptyHint": "No customer is waiting for a reply.",

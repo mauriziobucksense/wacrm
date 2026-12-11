@@ -8,6 +8,8 @@ import {
   canSendMessages,
   canTransferOwnership,
   canViewOnly,
+  canViewTeamReports,
+  canViewWorkspaceSettings,
 } from "@/lib/auth/roles";
 
 /**
@@ -21,6 +23,8 @@ export type CanAction =
   | "edit-settings"
   | "send-messages"
   | "view-only"
+  | "view-team-reports"
+  | "view-workspace-settings"
   | "delete-account"
   | "transfer-ownership";
 
@@ -50,6 +54,10 @@ export function useCan(action: CanAction): boolean {
       return canSendMessages(accountRole);
     case "view-only":
       return canViewOnly(accountRole);
+    case "view-team-reports":
+      return canViewTeamReports(accountRole);
+    case "view-workspace-settings":
+      return canViewWorkspaceSettings(accountRole);
     case "delete-account":
       return canDeleteAccount(accountRole);
     case "transfer-ownership":

@@ -50,10 +50,22 @@ export interface TeamMemberStat {
   medianMinutes: number | null
 }
 
+/** Identity + presence only — available to every role. */
+export interface TeamPresence {
+  userId: string
+  name: string | null
+  presence: 'online' | 'away' | null
+  lastSeenAt: string | null
+}
+
 export interface OverviewReplies {
   medianHuman: number | null
   medianHumanPrevious: number | null
+  /** Per-member stats. Empty unless the caller is owner/admin. */
   team: TeamMemberStat[]
+  /** Everyone's presence; `team` is stats-only for admins. Absent on
+   *  servers that have not applied migration 061 yet. */
+  teamPresence?: TeamPresence[]
   ai: { replies: number; medianMinutes: number | null }
 }
 
@@ -147,6 +159,8 @@ export interface DashboardOverview {
   previousStart: string
   previousEnd: string
   replyTargetMinutes: number
+  /** 'agent': figures cover only the caller's own conversations. */
+  scope: 'agent' | 'account'
   attention: OverviewAttention
   replies: OverviewReplies
   volume: OverviewVolume
@@ -154,6 +168,16 @@ export interface DashboardOverview {
   pipeline: OverviewPipeline
   campaigns: OverviewCampaigns
   setup: OverviewSetup
+}
+
+/** Presence list that works before and after migration 061. */
+export function teamPresenceOf(replies: OverviewReplies): TeamPresence[] {
+  return replies.teamPresence ?? replies.team
+}
+
+/** True when the server scoped this payload to the caller's conversations. */
+export function isAgentScoped(data: Pick<DashboardOverview, 'scope'>): boolean {
+  return data.scope === 'agent'
 }
 
 export function isOverviewRange(value: number): value is OverviewRange {

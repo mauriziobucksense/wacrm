@@ -8,6 +8,8 @@ import {
   canSendMessages,
   canTransferOwnership,
   canViewOnly,
+  canViewTeamReports,
+  canViewWorkspaceSettings,
   hasMinRole,
   isAccountRole,
   roleRank,
@@ -126,5 +128,15 @@ describe("capability predicates", () => {
     expect(canTransferOwnership("admin")).toBe(false);
     expect(canTransferOwnership("agent")).toBe(false);
     expect(canTransferOwnership("viewer")).toBe(false);
+  });
+
+  it.each([
+    ["canViewTeamReports", canViewTeamReports],
+    ["canViewWorkspaceSettings", canViewWorkspaceSettings],
+  ] as const)("%s: owner/admin only", (_name, predicate) => {
+    expect(predicate("owner")).toBe(true);
+    expect(predicate("admin")).toBe(true);
+    expect(predicate("agent")).toBe(false);
+    expect(predicate("viewer")).toBe(false);
   });
 });

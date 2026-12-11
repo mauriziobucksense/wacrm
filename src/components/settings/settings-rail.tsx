@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import {
   RAIL_GROUPS,
   SECTION_META,
+  isSectionAllowed,
   SETTINGS_SECTIONS,
   type SettingsSection,
 } from './settings-sections';
@@ -26,10 +27,13 @@ export function SettingsRail({
   active,
   onSelect,
   hints,
+  canWorkspace,
 }: {
   active: SettingsSection;
   onSelect: (section: SettingsSection) => void;
   hints?: Partial<Record<SettingsSection, ReactNode>>;
+  /** Show the Workspace group (admin/owner). Hidden for everyone else. */
+  canWorkspace: boolean;
 }) {
   const t = useTranslations('Settings');
   const activeRef = useRef<HTMLButtonElement>(null);
@@ -57,8 +61,11 @@ export function SettingsRail({
     >
       {RAIL_GROUPS.map(({ label, group }) => {
         const items = SETTINGS_SECTIONS.filter(
-          (s) => SECTION_META[s].group === group,
+          (s) =>
+            SECTION_META[s].group === group &&
+            isSectionAllowed(s, canWorkspace),
         );
+        if (items.length === 0) return null;
         return (
           <div
             key={group}

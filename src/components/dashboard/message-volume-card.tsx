@@ -18,6 +18,7 @@ import {
   bucketDate,
   busiestBucket,
   busiestHours,
+  isAgentScoped,
   type DashboardOverview,
 } from '@/lib/dashboard/overview'
 import { EmptyState } from './empty-state'
@@ -71,7 +72,13 @@ export function MessageVolumeCard({ data }: { data: DashboardOverview | null }) 
     <Card className="h-full">
       <CardHeader>
         <CardTitle>{t('title')}</CardTitle>
-        <CardDescription>{view === 'time' ? t('description') : t('hoursDescription')}</CardDescription>
+        <CardDescription>
+          {view === 'time'
+            ? data && isAgentScoped(data)
+              ? t('descriptionMine')
+              : t('description')
+            : t('hoursDescription')}
+        </CardDescription>
         <CardAction>
           <Tabs value={view} onValueChange={(v) => setView(v as View)}>
             <TabsList>
