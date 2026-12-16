@@ -122,7 +122,9 @@
           "evening": "Boa noite"
         },
         "contextWaiting": "{count, plural, =1 {1 cliente aguarda resposta há {wait}.} other {# clientes aguardam resposta; o maior tempo de espera é de {wait}.}}",
+        "contextWaitingMine": "{count, plural, =1 {1 das suas conversas aguarda resposta há {wait}.} other {# das suas conversas aguardam resposta; o maior tempo de espera é de {wait}.}}",
         "contextClear": "Ninguém está aguardando resposta agora.",
+        "contextClearMine": "Nenhuma das suas conversas está aguardando resposta agora.",
         "contextSetup": "Conclua a configuração para começar a receber mensagens do WhatsApp aqui.",
         "rangeLabel": "Período",
         "range": {
@@ -201,6 +203,7 @@
       "volume": {
         "title": "Volume de mensagens",
         "description": "Mensagens recebidas e enviadas",
+        "descriptionMine": "Mensagens recebidas e enviadas nas suas conversas",
         "hoursDescription": "Média de mensagens recebidas por hora do dia",
         "byDay": "Por dia",
         "byHour": "Por hora",
@@ -221,6 +224,7 @@
       "queue": {
         "title": "Fila de respostas",
         "description": "Quem espera há mais tempo primeiro",
+        "descriptionMine": "Suas conversas, da maior espera para a menor",
         "openInbox": "Abrir caixa de entrada",
         "empty": "Tudo em dia",
         "emptyHint": "Nenhum cliente está aguardando resposta.",

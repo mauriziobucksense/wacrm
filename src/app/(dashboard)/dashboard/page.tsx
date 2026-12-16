@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 
 import { createClient } from '@/lib/supabase/client'
 import { useAuth } from '@/hooks/use-auth'
+import { useCan } from '@/hooks/use-can'
 import { useRealtime } from '@/hooks/use-realtime'
 import { Button } from '@/components/ui/button'
 import { loadActivity } from '@/lib/dashboard/queries'
@@ -15,6 +16,7 @@ import {
   loadOverview,
   needsSetup,
   parseOverviewRange,
+  teamPresenceOf,
   type DashboardOverview,
   type OverviewRange,
 } from '@/lib/dashboard/overview'
@@ -48,6 +50,9 @@ function DashboardPageInner() {
   const searchParams = useSearchParams()
   const range = parseOverviewRange(searchParams.get('range'))
   const { defaultCurrency, profile } = useAuth()
+  // Pipeline, team, campaigns and the activity feed are account-wide:
+  // owner/admin only (fails closed while the role loads).
+  const canViewTeamReports = useCan('view-team-reports')
 
   const [overview, setOverview] = useState<DashboardOverview | null>(null)
   const [failed, setFailed] = useState(false)
@@ -78,11 +83,14 @@ function DashboardPageInner() {
   }, [range, refresh])
 
   useEffect(() => {
+    // The feed mixes every teammate's messages, contacts and deals, so
+    // it is only fetched (and rendered) for owner/admin.
+    if (!canViewTeamReports) return
     loadActivity(createClient(), 50)
       .then(setActivity)
       .catch((err) => console.error('[dashboard] activity failed:', err))
       .finally(() => setActivityLoading(false))
-  }, [])
+  }, [canViewTeamReports])
 
   useEffect(() => {
     const tick = window.setInterval(() => {
@@ -124,7 +132,7 @@ function DashboardPageInner() {
 
   const onlineCount = useMemo(
     () =>
-      (overview?.replies.team ?? []).filter(
+      (overview ? teamPresenceOf(overview.replies) : []).filter(
         (m) => derivePresence(m.presence ?? undefined, m.lastSeenAt, now) === 'online',
       ).length,
     [overview, now],
@@ -163,15 +171,19 @@ function DashboardPageInner() {
             <ReplyQueueCard data={data} now={now} />
           </div>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
-            <PipelineCard data={data} currency={defaultCurrency} />
-            <TeamCard data={data} now={now} />
-            <div className="lg:col-span-2 2xl:col-span-1">
-              <CampaignsCard data={data} />
-            </div>
-          </div>
+          {canViewTeamReports ? (
+            <>
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+                <PipelineCard data={data} currency={defaultCurrency} />
+                <TeamCard data={data} now={now} />
+                <div className="lg:col-span-2 2xl:col-span-1">
+                  <CampaignsCard data={data} />
+                </div>
+              </div>
 
-          <ActivityFeed items={activity} loading={activityLoading} />
+              <ActivityFeed items={activity} loading={activityLoading} />
+            </>
+          ) : null}
         </>
       )}
     </div>

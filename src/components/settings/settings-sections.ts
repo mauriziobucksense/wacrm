@@ -70,6 +70,19 @@ export const RAIL_GROUPS: { label: string | null; group: SectionMeta['group'] }[
   { label: 'Workspace', group: 'workspace' },
 ];
 
+/** True for sections in the Workspace group (admin/owner only). */
+export function isWorkspaceSection(section: SettingsSection): boolean {
+  return SECTION_META[section].group === 'workspace';
+}
+
+/** Account-group sections + Overview are open to everyone. */
+export function isSectionAllowed(
+  section: SettingsSection,
+  canWorkspace: boolean
+): boolean {
+  return canWorkspace || !isWorkspaceSection(section);
+}
+
 function isSection(value: string | null): value is SettingsSection {
   return !!value && (SETTINGS_SECTIONS as readonly string[]).includes(value);
 }
@@ -84,4 +97,16 @@ export function resolveSection(raw: string | null): SettingsSection {
   if (raw === 'tags' || raw === 'custom-fields') return 'fields';
   if (isSection(raw)) return raw;
   return DEFAULT_SECTION;
+}
+
+/**
+ * Like `resolveSection`, but a Workspace section requested by a user who
+ * may not see it (agent/viewer) falls back to the Overview landing.
+ */
+export function resolveAllowedSection(
+  raw: string | null,
+  canWorkspace: boolean
+): SettingsSection {
+  const section = resolveSection(raw);
+  return isSectionAllowed(section, canWorkspace) ? section : DEFAULT_SECTION;
 }

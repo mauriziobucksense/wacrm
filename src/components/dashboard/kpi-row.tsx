@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from 'next-intl'
 import { formatCurrency } from '@/lib/currency'
 import {
   compare,
+  isAgentScoped,
   ratio,
   seriesValues,
   type DashboardOverview,
@@ -35,13 +36,21 @@ export function KpiRow({
   }
 
   const { kpis, replies, volume } = data
+  // Broadcasts belong to the account, not to an agent: owner/admin only.
+  const showBroadcast = !isAgentScoped(data)
   const comparisonLabel = t(`vsPrevious.${data.days}`)
   const readRate = ratio(kpis.broadcastRead, kpis.broadcastDelivered)
   const readRatePrevious = ratio(kpis.broadcastReadPrevious, kpis.broadcastDeliveredPrevious)
   const percent = (v: number) => format.number(v, { style: 'percent', maximumFractionDigits: 0 })
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
+    <div
+      className={
+        showBroadcast
+          ? 'grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5'
+          : 'grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4'
+      }
+    >
       <KpiTile
         title={t('newConversations')}
         info={t('newConversationsInfo')}
@@ -75,6 +84,7 @@ export function KpiRow({
         comparisonLabel={comparisonLabel}
         footer={<Sparkline values={seriesValues(volume.series, 'dealsWon')} />}
       />
+      {showBroadcast ? (
       <KpiTile
         title={t('readRate')}
         info={t('readRateInfo')}
@@ -92,6 +102,7 @@ export function KpiRow({
           </p>
         }
       />
+      ) : null}
     </div>
   )
 }

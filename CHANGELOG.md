@@ -9,6 +9,26 @@ Versions follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Pre-1.0, `MINOR` bumps cover new modules; `PATCH` bumps cover bug fixes
 and polish.
 
+## [Unreleased]
+
+Dashboard and Settings now depend on who is signed in.
+
+> **Migration required:** apply `supabase/migrations/061_dashboard_overview_agent_scope.sql`
+> (replaces `dashboard_overview` so it scopes its figures to the caller).
+
+### Changed
+
+- **Dashboard is scoped per agent.** Agents and viewers see only the
+  conversations assigned to them in *Waiting for a reply*, *Reply windows
+  closing*, *Failed messages*, *Message volume*, *Reply queue* and the KPI
+  row. *Unassigned* stays account-wide. *Pipeline*, *Team*, *Campaigns*,
+  the WhatsApp health chip and the activity feed are owner/admin only, and
+  the data is withheld by the database function, not just hidden in the UI.
+- **Settings: Workspace sections are owner/admin only.** WhatsApp,
+  Templates, Quick replies, Inbox, Fields & tags, Deals, Team members and
+  API keys are hidden for agents and viewers (deep links fall back to the
+  Overview). The Account group stays open to everyone.
+
 ## [0.8.1] — 2026-07-10
 
 Fixes inbound chats fragmenting into multiple threads for the same

@@ -98,6 +98,24 @@ export function canViewOnly(role: AccountRole): boolean {
   return role === "viewer";
 }
 
+/**
+ * Owner / admin: account-wide reports on the dashboard (pipeline, team,
+ * campaigns, activity feed). Agents/viewers only see their own
+ * conversations there.
+ */
+export function canViewTeamReports(role: AccountRole): boolean {
+  return hasMinRole(role, "admin");
+}
+
+/**
+ * Owner / admin: the "Workspace" group of /settings (WhatsApp,
+ * templates, quick replies, inbox, fields & tags, deals, members, API).
+ * Everyone can open the Account group (profile, security, appearance).
+ */
+export function canViewWorkspaceSettings(role: AccountRole): boolean {
+  return hasMinRole(role, "admin");
+}
+
 /** Owner only: irreversible destructive operations. */
 export function canDeleteAccount(role: AccountRole): boolean {
   return role === "owner";

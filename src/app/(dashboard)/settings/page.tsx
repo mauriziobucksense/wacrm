@@ -1,11 +1,12 @@
 'use client';
 
-import { Suspense, useMemo, type ReactNode } from 'react';
+import { Suspense, useEffect, useMemo, type ReactNode } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { useAuth } from '@/hooks/use-auth';
 import { useTheme } from '@/hooks/use-theme';
+import { useCan } from '@/hooks/use-can';
 import { SettingsRail } from '@/components/settings/settings-rail';
 import { SettingsOverview } from '@/components/settings/settings-overview';
 import { ProfileForm } from '@/components/settings/profile-form';
@@ -20,6 +21,7 @@ import { InboxSettings } from '@/components/settings/inbox-settings';
 import { MembersTab } from '@/components/settings/members-tab';
 import { ApiKeysSettings } from '@/components/settings/api-keys-settings';
 import {
+  resolveAllowedSection,
   resolveSection,
   type SettingsSection,
 } from '@/components/settings/settings-sections';
@@ -43,7 +45,10 @@ export default function SettingsPage() {
 function SettingsPageInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { defaultCurrency } = useAuth();
+  const { defaultCurrency, profileLoading } = useAuth();
+  // Workspace sections (WhatsApp, templates, members, API…) are for
+  // admin/owner only. `useCan` fails closed while the role is loading.
+  const canWorkspace = useCan('view-workspace-settings');
   const { mode } = useTheme();
   const t = useTranslations('Settings');
 
@@ -51,7 +56,19 @@ function SettingsPageInner() {
   // section — deep-linkable, and it keeps the existing links in the
   // app sidebar/header working. Legacy tab values (tags, custom-fields)
   // resolve onto their new home; unknown/empty → the Overview landing.
-  const section = resolveSection(searchParams.get('tab'));
+  const rawTab = searchParams.get('tab');
+  const section = resolveAllowedSection(rawTab, canWorkspace);
+
+  // A deep link to a Workspace section opened by an agent/viewer: once the
+  // role is known, rewrite the URL to the section actually shown. (Before
+  // that we render nothing, so an admin's deep link never flashes.)
+  useEffect(() => {
+    if (profileLoading) return;
+    if (resolveSection(rawTab) === section) return;
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('tab', section);
+    router.replace(`/settings?${params.toString()}`, { scroll: false });
+  }, [profileLoading, rawTab, section, router, searchParams]);
 
   const go = (next: SettingsSection) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -97,8 +114,13 @@ function SettingsPageInner() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[236px_minmax(0,1fr)] lg:items-start">
-        <SettingsRail active={section} onSelect={go} hints={hints} />
-        <div className="min-w-0">{panel[section]}</div>
+        <SettingsRail
+          active={section}
+          onSelect={go}
+          hints={hints}
+          canWorkspace={canWorkspace}
+        />
+        <div className="min-w-0">{profileLoading ? null : panel[section]}</div>
       </div>
     </div>
   );

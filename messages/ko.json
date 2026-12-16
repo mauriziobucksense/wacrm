@@ -122,7 +122,9 @@
           "evening": "좋은 저녁이에요"
         },
         "contextWaiting": "고객 {count}명이 답장을 기다리고 있으며, 가장 오래 기다린 고객은 {wait}째입니다.",
+        "contextWaitingMine": "내 대화 {count}건이 답장을 기다리고 있으며, 가장 오래 기다린 대화는 {wait}째입니다.",
         "contextClear": "지금 답장을 기다리는 고객이 없습니다.",
+        "contextClearMine": "지금 답장을 기다리는 내 대화가 없습니다.",
         "contextSetup": "설정을 마치면 여기에서 WhatsApp 메시지를 받을 수 있습니다.",
         "rangeLabel": "기간",
         "range": {
@@ -201,6 +203,7 @@
       "volume": {
         "title": "메시지량",
         "description": "받은 메시지와 보낸 메시지",
+        "descriptionMine": "내 대화의 받은 메시지와 보낸 메시지",
         "hoursDescription": "시간대별 평균 받은 메시지",
         "byDay": "일별",
         "byHour": "시간별",
@@ -221,6 +224,7 @@
       "queue": {
         "title": "답장 대기열",
         "description": "오래 기다린 순",
+        "descriptionMine": "내 대화, 대기 시간이 긴 순",
         "openInbox": "인박스 열기",
         "empty": "모두 처리했습니다",
         "emptyHint": "답장을 기다리는 고객이 없습니다.",
