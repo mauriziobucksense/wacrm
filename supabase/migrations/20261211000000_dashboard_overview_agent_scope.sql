@@ -1,4 +1,4 @@
--- 061: scope dashboard_overview to the caller.
+-- scope dashboard_overview to the caller.
 --
 -- Owner/admin keep the account-wide view. Agent/viewer get only the
 -- conversations ASSIGNED TO THEM across waiting / closing-windows / failed
@@ -405,8 +405,8 @@ BEGIN
         'pipelineId', s.pipeline_id,
         'name', s.name,
         'color', s.color,
-        'dealCount', (SELECT count(*) FROM deals d WHERE d.stage_id = s.id AND d.status = 'open'),
-        'totalValue', (SELECT COALESCE(sum(d.value), 0) FROM deals d WHERE d.stage_id = s.id AND d.status = 'open')
+        'dealCount', (SELECT count(*) FROM deals d WHERE d.account_id = v_account AND d.stage_id = s.id AND d.status = 'open'),
+        'totalValue', (SELECT COALESCE(sum(d.value), 0) FROM deals d WHERE d.account_id = v_account AND d.stage_id = s.id AND d.status = 'open')
       ) ORDER BY s.position, s.created_at)
       FROM pipeline_stages s
       JOIN pipelines pl ON pl.id = s.pipeline_id
@@ -417,19 +417,19 @@ BEGIN
         'pipelineId', pl.id,
         'won', (
           SELECT count(*) FROM deals d
-          WHERE d.pipeline_id = pl.id AND d.status = 'won' AND d.closed_at >= v_start
+          WHERE d.account_id = v_account AND d.pipeline_id = pl.id AND d.status = 'won' AND d.closed_at >= v_start
         ),
         'lost', (
           SELECT count(*) FROM deals d
-          WHERE d.pipeline_id = pl.id AND d.status = 'lost' AND d.closed_at >= v_start
+          WHERE d.account_id = v_account AND d.pipeline_id = pl.id AND d.status = 'lost' AND d.closed_at >= v_start
         ),
         'avgDaysToWin', (
           SELECT avg(extract(epoch FROM d.closed_at - d.created_at) / 86400.0) FROM deals d
-          WHERE d.pipeline_id = pl.id AND d.status = 'won' AND d.closed_at >= v_start
+          WHERE d.account_id = v_account AND d.pipeline_id = pl.id AND d.status = 'won' AND d.closed_at >= v_start
         ),
         'idleDeals', (
           SELECT count(*) FROM deals d
-          WHERE d.pipeline_id = pl.id AND d.status = 'open' AND d.updated_at < v_now - interval '7 days'
+          WHERE d.account_id = v_account AND d.pipeline_id = pl.id AND d.status = 'open' AND d.updated_at < v_now - interval '7 days'
         )
       ))
       FROM pipelines pl

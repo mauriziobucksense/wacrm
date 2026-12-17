@@ -13,7 +13,7 @@ and polish.
 
 Dashboard and Settings now depend on who is signed in.
 
-> **Migration required:** apply `supabase/migrations/061_dashboard_overview_agent_scope.sql`
+> **Migration required:** apply `supabase/migrations/20261211000000_dashboard_overview_agent_scope.sql`
 > (replaces `dashboard_overview` so it scopes its figures to the caller).
 
 ### Changed

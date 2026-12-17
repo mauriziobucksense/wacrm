@@ -3,17 +3,17 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 // dashboard_overview is SECURITY DEFINER (bypasses RLS), so the per-agent
-// scoping lives in SQL. These are cheap text guards on migration 061 so a
+// scoping lives in SQL. These are cheap text guards on the dashboard agent-scope migration so a
 // later rewrite of the function can't silently drop it.
 const sql = readFileSync(
   join(
     process.cwd(),
-    'supabase/migrations/061_dashboard_overview_agent_scope.sql'
+    'supabase/migrations/20261211000000_dashboard_overview_agent_scope.sql'
   ),
   'utf8'
 );
 
-describe('061 dashboard_overview agent scope', () => {
+describe('dashboard_overview agent scope', () => {
   it('derives the role server-side and fails closed', () => {
     expect(sql).toContain('p.account_role::text INTO v_account, v_role');
     expect(sql).toContain(
